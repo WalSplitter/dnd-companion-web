@@ -219,7 +219,7 @@ export function StartPage() {
                 <input
                   ref={fileInputRef}
                   type="file"
-                  // @ts-expect-error non-standard attribute, only relevant as a fallback for browsers without FSA
+                  // Non-standard attribute, only relevant as a fallback for browsers without FSA
                   webkitdirectory=""
                   multiple
                   hidden
