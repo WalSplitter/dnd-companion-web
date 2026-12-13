@@ -130,9 +130,51 @@ function runtimePackages(): string[] {
   return [...seen]
 }
 
-/** Adds what stylesheets import and sorts by name. */
+const read = (...path: string[]) => readFileSync(join('licenses', ...path), 'utf8').trim()
+
+/**
+ * Licenses from `licenses/` (see its README): ONNX Runtime Web, which only the portrait cut-out's
+ * worker bundles (with onnxruntime-common built in) — Vite's collection doesn't see worker bundles,
+ * and the packages have no LICENSE file — with the notices of the libraries compiled into its WebAssembly (Eigen under the MPL-2.0
+ * among them); and the BiRefNet model, downloaded in the browser rather than shipped.
+ */
+function extraLicenses(): LicenseEntry[] {
+  const ort = JSON.parse(readFileSync(join('node_modules', 'onnxruntime-web', 'package.json'), 'utf8'))
+  return [
+    {
+      name: 'onnxruntime-web',
+      version: ort.version,
+      identifier: ort.license,
+      text: `${read('onnxruntime', 'LICENSE')}
+
+Third-party software compiled into ONNX Runtime's WebAssembly, with its licenses (ThirdPartyNotices.txt
+of ONNX Runtime ${ort.version}). Eigen is covered by the Mozilla Public License 2.0; its source code is
+available at https://gitlab.com/libeigen/eigen.
+
+${read('onnxruntime', 'ThirdPartyNotices.txt')}`,
+    },
+    // Bundled into onnxruntime-web's build: same repository, same license.
+    { name: 'onnxruntime-common', version: ort.version, identifier: 'MIT', text: read('onnxruntime', 'LICENSE') },
+    {
+      name: 'BiRefNet lite (AI model)',
+      version: 'loaded on demand',
+      identifier: 'MIT',
+      text: `Not part of the app: downloaded in the browser on the first portrait cut-out — BiRefNet_lite
+(https://github.com/ZhengPeng7/BiRefNet), as a 512×512 ONNX export.
+
+${read('birefnet', 'LICENSE')}`,
+    },
+  ]
+}
+
+/** Adds what stylesheets import and `extraLicenses`, and sorts by name. */
 function completeLicenses(entries: LicenseEntry[]): LicenseEntry[] {
   for (const name of cssImportedPackages()) if (!entries.some((entry) => entry.name === name)) entries.push(packageLicense(name))
+  for (const extra of extraLicenses()) {
+    const at = entries.findIndex((entry) => entry.name === extra.name)
+    if (at >= 0) entries[at] = extra
+    else entries.push(extra)
+  }
   return entries.sort((a, b) => a.name.localeCompare(b.name))
 }
 
@@ -190,15 +232,16 @@ function thirdPartyLicenses(): Plugin {
  * keeps scripts to the app's own files — if some vault content ever slipped past the renderer as
  * markup, it couldn't run code or send the GitHub token anywhere but GitHub. Build only: the dev
  * server injects inline scripts (React Refresh). Styles allow inline `style` attributes, which React
- * sets; images may come from anywhere, since portraits are often external URLs.
+ * sets; images may come from anywhere, since portraits are often external URLs. The living
+ * portrait's cut-out compiles WebAssembly (ONNX Runtime) and downloads its model from Hugging Face.
  */
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  "script-src 'self'",
+  "script-src 'self' 'wasm-unsafe-eval'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https://api.github.com https://*.githubusercontent.com",
+  "connect-src 'self' https://api.github.com https://*.githubusercontent.com https://huggingface.co https://*.huggingface.co https://*.hf.co",
   "worker-src 'self'",
   "manifest-src 'self'",
   "object-src 'none'",
@@ -247,7 +290,8 @@ function serviceWorker(): Plugin {
       handler(_options, bundle) {
         const files = new Map<string, string | Uint8Array>(publicFiles())
         for (const [name, item] of Object.entries(bundle)) files.set(name, item.type === 'chunk' ? item.code : item.source)
-        const precache = [...files.keys()].filter((name) => !/(^|\/)owlbear|\.map$|(^|\/)desktop\.ini$/i.test(name)).sort()
+        // Not the portrait cut-out's model runtime either (WebAssembly, ~30 MB): only loaded on demand.
+        const precache = [...files.keys()].filter((name) => !/(^|\/)owlbear|\.map$|\.wasm$|segmentWorker|(^|\/)desktop\.ini$/i.test(name)).sort()
         const hash = createHash('sha256')
         for (const name of precache) hash.update(name).update('\0').update(files.get(name)!)
         const source = readFileSync(new URL('./src/pwa/sw.js', import.meta.url), 'utf8')
@@ -268,6 +312,10 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), owlbearManifest(), owlbearRings(), thirdPartyLicenses(), contentSecurityPolicy(), serviceWorker()],
   // GitHub Pages serves the app under /<repo>/; the deploy workflow sets BASE_PATH, local builds stay at /
   base: process.env.BASE_PATH ?? '/',
+  // The portrait cut-out's worker imports ONNX Runtime, which finds its .wasm via import.meta.url:
+  // an ES-module worker, and no pre-bundling (that would move the module away from its .wasm).
+  worker: { format: 'es' },
+  optimizeDeps: { exclude: ['onnxruntime-web'] },
   server: {
     // Owlbear Rodeo loads the toolbar icon as a CSS mask, which needs CORS — Vite only allows
     // localhost origins by default. (GitHub Pages allows every origin.)

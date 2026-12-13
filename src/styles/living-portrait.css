@@ -1,0 +1,319 @@
+/* The living portrait in the Biography tab (src/features/living-portrait/LivingPortrait.tsx):
+   a painted scene, particles behind and in front of the character, the portrait fading into the
+   scene, and the equipped weapons floating beside it. Endless animations use transform/opacity only. */
+
+.living-portrait {
+  margin: 0 auto 1rem;
+  width: 100%;
+  max-width: 22rem;
+}
+
+.lp-stage {
+  --lp-px: 0;
+  --lp-py: 0;
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  border: 2px solid var(--color-trim);
+  background: #121016;
+  box-shadow:
+    0 0 0 3px var(--color-surface),
+    0 0 26px -8px var(--color-trim);
+  isolation: isolate;
+  touch-action: pan-y;
+}
+
+/* The scene is drawn 8 % larger so the parallax never shows its edge. */
+.lp-scene {
+  position: absolute;
+  left: -4%;
+  top: -4%;
+  width: 108%;
+  height: 108%;
+  translate: calc(var(--lp-px) * -8px) calc(var(--lp-py) * -6px);
+  transition: translate 400ms ease-out;
+}
+.lp-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.lp-back {
+  translate: calc(var(--lp-px) * -4px) calc(var(--lp-py) * -3px);
+  transition: translate 400ms ease-out;
+}
+.lp-front {
+  translate: calc(var(--lp-px) * 7px) calc(var(--lp-py) * 5px);
+  transition: translate 400ms ease-out;
+}
+
+.lp-figure {
+  translate: calc(var(--lp-px) * 3px) calc(var(--lp-py) * 2px);
+  transition:
+    translate 400ms ease-out,
+    opacity 150ms linear;
+}
+
+/* The glow behind the figure, strong while gathering power. */
+.lp-aura {
+  position: absolute;
+  inset: 15% 10% 5%;
+  background: radial-gradient(ellipse 45% 50% at 50% 45%, color-mix(in srgb, var(--lp-accent) 45%, transparent), transparent 70%);
+  opacity: 0.2;
+  pointer-events: none;
+  transition: opacity 600ms ease;
+}
+.is-power .lp-aura {
+  opacity: 0.7;
+}
+
+/* The portrait itself, in a medallion: drag to move the picture, scroll to zoom. */
+.lp-medallion {
+  position: absolute;
+  left: 0.6rem;
+  top: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  border: 2px solid var(--color-trim);
+  background: #0c0b10;
+  box-shadow:
+    0 0 0 2px #0c0b10,
+    0 0 14px -2px color-mix(in srgb, var(--lp-accent) 70%, transparent);
+  cursor: grab;
+  touch-action: none;
+}
+.lp-medallion:active {
+  cursor: grabbing;
+}
+.lp-medallion img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.lp-medallion span {
+  font-family: var(--font-display, serif);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-trim);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .is-power .lp-aura {
+    animation: lp-pulse 1.8s ease-in-out infinite;
+  }
+  .is-paused .lp-aura {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes lp-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+/* Controls under the stage. */
+.lp-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+.lp-moods {
+  display: inline-flex;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--color-trim) 25%, transparent);
+  background: var(--color-surface);
+  padding: 2px;
+}
+.lp-moods button,
+.lp-signature,
+.lp-icon-btn {
+  min-height: 1.75rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-fg-muted);
+  cursor: pointer;
+  transition:
+    background-color 150ms,
+    color 150ms,
+    border-color 150ms;
+}
+.lp-moods button {
+  padding: 0 0.7rem;
+}
+.lp-moods button[aria-checked='true'] {
+  background: color-mix(in srgb, var(--color-trim) 18%, var(--color-surface));
+  color: var(--color-trim);
+}
+.lp-signature {
+  border: 1px solid color-mix(in srgb, var(--lp-accent, var(--color-trim)) 50%, transparent);
+  background: color-mix(in srgb, var(--lp-accent, var(--color-trim)) 12%, var(--color-surface));
+  padding: 0 0.8rem;
+  color: var(--color-fg);
+}
+.lp-signature:hover {
+  border-color: var(--color-trim);
+}
+.lp-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  border: 1px solid color-mix(in srgb, var(--color-trim) 25%, transparent);
+  background: var(--color-surface);
+}
+.lp-icon-btn:hover:not(:disabled),
+.lp-icon-btn[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--color-trim) 60%, transparent);
+  color: var(--color-trim);
+}
+.lp-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Before the cut-out: the invitation to make one. */
+.lp-cta {
+  position: absolute;
+  left: 50%;
+  bottom: 0.75rem;
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--lp-accent) 60%, var(--color-trim));
+  background: rgb(12 11 16 / 0.82);
+  padding: 0.45rem 0.9rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #f4ecd8;
+  box-shadow: 0 0 18px -4px color-mix(in srgb, var(--lp-accent) 70%, transparent);
+  cursor: pointer;
+  transition: border-color 150ms;
+}
+.lp-cta:hover {
+  border-color: var(--color-trim);
+}
+
+/* The cut-out dialog. */
+.cutout-intro {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  font-size: 0.875rem;
+}
+.cutout-intro .token-download {
+  justify-self: start;
+  padding-inline: 1.5rem;
+}
+.cutout-bar {
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--color-trim) 15%, var(--color-surface));
+}
+.cutout-bar span {
+  display: block;
+  height: 100%;
+  background: var(--color-trim);
+  transform-origin: left;
+  transition: transform 200ms linear;
+}
+.cutout-editor {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.cutout-view {
+  position: relative;
+  justify-self: center;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--color-trim) 30%, transparent);
+  background: repeating-conic-gradient(#2a2730 0 25%, #1d1b22 0 50%) 0 0 / 18px 18px;
+}
+.cutout-view canvas {
+  display: block;
+  max-width: 100%;
+  max-height: min(62dvh, 40rem);
+  width: auto;
+  height: auto;
+  cursor: none;
+  touch-action: none;
+}
+.cutout-cursor {
+  position: absolute;
+  translate: -50% -50%;
+  border-radius: 9999px;
+  border: 1.5px solid #fff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.6);
+  pointer-events: none;
+}
+.cutout-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.cutout-crop {
+  position: relative;
+  justify-self: center;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+.cutout-crop:focus-visible {
+  outline: 2px solid var(--color-trim);
+  outline-offset: 2px;
+}
+.cutout-crop img {
+  display: block;
+  max-width: 100%;
+  max-height: min(46dvh, 26rem);
+  pointer-events: none;
+}
+.cutout-frame {
+  position: absolute;
+  border: 2px solid var(--color-trim);
+  box-shadow: 0 0 0 9999px rgb(0 0 0 / 0.55);
+  pointer-events: none;
+}
+.cutout-note {
+  border-radius: 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--color-warning) 40%, transparent);
+  background: color-mix(in srgb, var(--color-warning) 10%, var(--color-surface));
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8rem;
+}
+.cutout-storage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.6rem;
+  margin-top: 1rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-trim) 15%, transparent);
+  padding-top: 0.6rem;
+  font-size: 0.7rem;
+  color: var(--color-fg-muted);
+}

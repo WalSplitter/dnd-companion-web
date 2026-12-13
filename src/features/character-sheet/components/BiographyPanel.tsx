@@ -5,6 +5,7 @@ import { classSummary, totalCharacterLevel } from '../../../rules/deriveStats'
 import type { AppearanceKey, CharacterFrontmatter } from '../../../vault/types'
 import { renderObsidianBody } from '../../../components/obsidian/renderObsidian'
 import { TokenGeneratorDialog } from '../../token-generator/TokenGeneratorDialog'
+import { LivingPortrait } from '../../living-portrait/LivingPortrait'
 import { KnivesCard } from './KnivesCard'
 
 const APPEARANCE_LABEL: Record<AppearanceKey, TranslationKey> = {
@@ -93,13 +94,7 @@ export function BiographyPanel({ character: c, story }: { character: CharacterFr
     <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] wide:grid-cols-[repeat(auto-fit,minmax(24rem,1fr))]">
       <div className="space-y-4">
         <Card title={t('bio.profile')}>
-          {c.portrait_url && (
-            <img
-              src={c.portrait_url}
-              alt=""
-              className="mx-auto mb-4 aspect-square w-full max-w-60 rounded-lg border-2 border-trim object-cover shadow-[0_0_0_3px_var(--color-surface),0_0_26px_-8px_var(--color-trim)]"
-            />
-          )}
+          <LivingPortrait character={c} />
           <button type="button" onClick={() => setTokenOpen(true)} className="token-open" title={t('token.openHint')}>
             <svg viewBox="0 0 24 24" className="size-4" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.75">
               <circle cx="12" cy="12" r="8.5" />
