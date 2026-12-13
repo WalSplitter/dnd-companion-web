@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { CampaignPanel } from '../features/campaign/CampaignPanel'
+import { OwlbearRoomLink } from '../features/campaign/OwlbearRoomLink'
 import { useUnseenCount } from '../features/campaign/useCampaign'
 import { CharacterCard, CharacterRow } from '../features/character-list/CharacterCard'
 import { ChroniclePanel } from '../features/character-list/ChroniclePanel'
@@ -58,15 +59,18 @@ export function CharacterListPage() {
 
   return (
     <div>
-      <div className="mb-3 flex items-center justify-between gap-3">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold text-fg">
           {t('characterList.title')} <span className="ml-1 text-sm font-normal text-fg-muted">{characters.length}</span>
         </h1>
-        {tab === 'party' && (
-          <div data-tour="party.view">
-            <ViewModeToggle mode={mode} layout={layout} onChange={setMode} />
-          </div>
-        )}
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2 max-sm:w-full">
+          <OwlbearRoomLink />
+          {tab === 'party' && (
+            <div data-tour="party.view">
+              <ViewModeToggle mode={mode} layout={layout} onChange={setMode} />
+            </div>
+          )}
+        </div>
       </div>
 
       <div role="tablist" className="mb-4 flex flex-wrap gap-1 whitespace-nowrap border-b border-trim/25">

@@ -30,7 +30,7 @@ import {
   showVaultDirectoryPicker,
 } from '../vault/vaultLoader'
 import { buildVaultIndex, type VaultIndex } from '../vault/wikilinks'
-import { campaignDmPatch, conditionsPatch, currencyBlockPatch, endeavourInventoryPatch, equipmentPatches, fieldPatch, folderWriter, inventoryPatch, journalPatch, sandboxWriter, type FrontmatterPatch, type VaultWriter, type WriteContext } from '../vault/writeback/persist'
+import { campaignDmPatch, campaignOwlbearPatch, conditionsPatch, currencyBlockPatch, endeavourInventoryPatch, equipmentPatches, fieldPatch, folderWriter, inventoryPatch, journalPatch, sandboxWriter, type FrontmatterPatch, type VaultWriter, type WriteContext } from '../vault/writeback/persist'
 import { readStored, writeStored } from '../utils/storage'
 import type { TranslationKey } from '../i18n/useI18n'
 import type { CampaignJournal, CharacterFrontmatter, Currency, EndeavourContainerSlotAssignment, EquipmentChange, FieldWriteTarget, ImageAssets, JournalEntry, Vault, VaultSourceFile } from '../vault/types'
@@ -176,6 +176,11 @@ interface VaultState {
   /** Enters the GitHub account as the campaign's DM — only while nobody is (`dm:` empty). */
   claimCampaign: () => Promise<void>
   /**
+   * Sets (or, with `undefined`, removes) the party's Owlbear Rodeo room (`owlbear:` on the campaign note),
+   * creating the note if need be. Not reserved to the DM: anyone who may write the vault may change it.
+   */
+  setCampaignOwlbear: (url: string | undefined) => Promise<void>
+  /**
    * Re-reads the campaign journal — from the repository's current head, or from disk (after a
    * `git pull`) — and shows what changed. Quiet when offline; a no-op for the sample vault.
    */
@@ -288,7 +293,7 @@ const NO_WRITE_ACCESS = { rootHandle: null, writer: null, sync: null, editPermis
 const CAMPAIGN_CONTEXT = { character: 'Kampagnenbuch', soon: true }
 
 /** What the campaign journal says, for telling whether a re-read changed anything (ids are runtime-only). */
-const campaignSignature = (c: CampaignJournal | undefined) => (c ? JSON.stringify([c.path, c.title, c.dms, serializeJournal(c.entries)]) : '')
+const campaignSignature = (c: CampaignJournal | undefined) => (c ? JSON.stringify([c.path, c.title, c.dms, c.owlbear, serializeJournal(c.entries)]) : '')
 
 /** Campaign journal writes in flight — a re-read meanwhile could show the note from before them. */
 let campaignWrites = 0
@@ -919,6 +924,19 @@ export const useVaultStore = create<VaultState>((set, get) => {
         (c) => ({ ...c, dms }),
         () => createAndWrite(writer, campaign, campaignDmPatch(dms), CAMPAIGN_CONTEXT),
         { source: 'vault.claimCampaign', context: { writePath: campaign.path, login: githubLogin }, retry: () => void get().claimCampaign() },
+      )
+    },
+
+    setCampaignOwlbear: async (url) => {
+      const { vault, writer, editPermission } = get()
+      const campaign = vault.campaign
+      if (!campaign || editPermission !== 'granted' || !writer || (!campaign.create && !writer.canWrite(campaign.path))) return
+      if (url === campaign.owlbear) return
+
+      await editCampaign(
+        ({ owlbear: _old, ...c }) => (url ? { ...c, owlbear: url } : c),
+        () => createAndWrite(writer, campaign, campaignOwlbearPatch(url), CAMPAIGN_CONTEXT),
+        { source: 'vault.setCampaignOwlbear', context: { writePath: campaign.path }, retry: () => void get().setCampaignOwlbear(url) },
       )
     },
 

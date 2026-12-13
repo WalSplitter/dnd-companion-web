@@ -137,3 +137,34 @@ describe('vaultStore.setCampaignJournal', () => {
     expect(useErrorLogStore.getState().entries).toHaveLength(1)
   })
 })
+
+describe('vaultStore.setCampaignOwlbear', () => {
+  const ROOM = 'https://www.owlbear.rodeo/room/abc123/Dornfurt'
+
+  function setup(dms: string[]) {
+    useVaultStore.setState({
+      vault: { characters: [], campaign: { path: 'Kampagnenbuch.md', create: '---\n---\n', dms, entries: [] } } as unknown as Vault,
+      writer: sandboxWriter,
+      editPermission: 'granted',
+      githubLogin: 'player-one',
+      writeError: null,
+    })
+  }
+
+  it('lets anyone who may write set and clear it, not only the DM', async () => {
+    setup(['LorenJaffrey'])
+    await useVaultStore.getState().setCampaignOwlbear(ROOM)
+    expect(useVaultStore.getState().vault.campaign!.owlbear).toBe(ROOM)
+    expect(useVaultStore.getState().vault.campaign!.create).toBeUndefined()
+
+    await useVaultStore.getState().setCampaignOwlbear(undefined)
+    expect(useVaultStore.getState().vault.campaign!.owlbear).toBeUndefined()
+  })
+
+  it('does nothing without edit permission', async () => {
+    setup([])
+    useVaultStore.setState({ editPermission: 'not-requested' })
+    await useVaultStore.getState().setCampaignOwlbear(ROOM)
+    expect(useVaultStore.getState().vault.campaign!.owlbear).toBeUndefined()
+  })
+})

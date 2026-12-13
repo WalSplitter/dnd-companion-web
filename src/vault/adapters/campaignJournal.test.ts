@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { buildVault } from '../parseFrontmatter'
 import { parseRawFile } from '../rawFile'
-import { applyPatch, campaignDmPatch, journalPatch } from '../writeback/persist'
-import { campaignFolder, campaignJournalContent, isDm, isFor, resolveCampaignJournal } from './campaignJournal'
+import { applyPatch, campaignDmPatch, campaignOwlbearPatch, journalPatch } from '../writeback/persist'
+import { campaignFolder, campaignJournalContent, isDm, isFor, parseRoomLink, resolveCampaignJournal } from './campaignJournal'
 import { parseJournal } from './journal'
 
 const raw = (path: string, content: string) => parseRawFile({ path, content })
@@ -73,6 +73,38 @@ describe('campaign journal write-back', () => {
     expect(campaign.dms).toEqual(['LorenJaffrey'])
     expect(strip(campaign.entries)).toEqual(strip(entries))
     expect(content).toContain("for:\n      - '[[Aldric]]'")
+  })
+})
+
+describe('owlbear room link', () => {
+  const ROOM = 'https://www.owlbear.rodeo/room/abc123/Dornfurt'
+
+  it('accepts only absolute http(s) links', () => {
+    expect(parseRoomLink(`  ${ROOM} `)).toBe(ROOM)
+    expect(parseRoomLink('http://localhost:5173/room')).toBe('http://localhost:5173/room')
+    expect(parseRoomLink('javascript:alert(1)')).toBeUndefined()
+    expect(parseRoomLink('www.owlbear.rodeo/room/x')).toBeUndefined()
+    expect(parseRoomLink('')).toBeUndefined()
+    expect(parseRoomLink(42)).toBeUndefined()
+  })
+
+  it('is read from `owlbear:`, written next to the journal and removed again', () => {
+    let content = campaignJournalContent(['LorenJaffrey'])
+    content = applyPatch(content, journalPatch(parseJournal([{ kind: 'note', text: 'x' }])))
+    content = applyPatch(content, campaignOwlbearPatch(ROOM))
+    const read = () => resolveCampaignJournal([raw('Kampagne/Kampagnenbuch.md', content)], [])
+    expect(read().owlbear).toBe(ROOM)
+    expect(read().dms).toEqual(['LorenJaffrey'])
+    expect(read().entries).toHaveLength(1)
+
+    content = applyPatch(content, campaignOwlbearPatch(undefined))
+    expect(read().owlbear).toBeUndefined()
+    expect(content).not.toContain('owlbear')
+  })
+
+  it('ignores an unsafe link in the note', () => {
+    const file = raw('Kampagnenbuch.md', '---\ntype: campaign-journal\nowlbear: "javascript:alert(1)"\n---\n')
+    expect(resolveCampaignJournal([file], []).owlbear).toBeUndefined()
   })
 })
 

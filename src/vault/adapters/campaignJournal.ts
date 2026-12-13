@@ -11,6 +11,7 @@ import { parseJournal } from './journal'
  *     title: Die Schatten über Dornfurt
  *     dm:
  *       - LorenJaffrey
+ *     owlbear: https://www.owlbear.rodeo/room/abc123/Dornfurt
  *     journal:
  *       - session: 7
  *         kind: quest
@@ -23,6 +24,8 @@ import { parseJournal } from './journal'
  * Entries use a character journal's schema (see `adapters/journal.ts`) — with `for:`, the characters an
  * entry is meant for (absent: the whole party). `dm:` names the GitHub accounts that may write it; the
  * app shows it read-only to everyone else, in its own tab and inside every character's journal.
+ * `owlbear:` is the party's Owlbear Rodeo room, linked from the party page — unlike the journal, every
+ * player may change it.
  *
  * Found by `type: campaign-journal`, else by its name `Kampagnenbuch.md`. Without one, it's created on
  * the first entry one folder above the party's: next to `Kampagne/Gruppe/`, the folder holding the
@@ -40,6 +43,18 @@ function stringList(value: unknown): string[] {
 /** The `dm:` logins — a leading `@` is allowed and dropped. */
 export function parseDms(value: unknown): string[] {
   return stringList(value).map((login) => login.replace(/^@/, ''))
+}
+
+/** A link that is safe to open: an absolute http(s) URL (a `javascript:` one never is), trimmed. */
+export function parseRoomLink(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined
+  const text = value.trim()
+  try {
+    const url = new URL(text)
+    return url.protocol === 'https:' || url.protocol === 'http:' ? text : undefined
+  } catch {
+    return undefined
+  }
 }
 
 /** Text of a new campaign journal note, with `dms` (may be empty) as its DMs. */
@@ -79,7 +94,8 @@ export function resolveCampaignJournal(files: RawFile[], characterPaths: string[
 /** The campaign journal a (re-read) note holds. */
 export function campaignFromFile(file: RawFile): CampaignJournal {
   const title = typeof file.data.title === 'string' && file.data.title.trim() ? file.data.title.trim() : undefined
-  return { path: file.path, ...(title && { title }), dms: parseDms(file.data.dm), entries: parseJournal(file.data.journal) }
+  const owlbear = parseRoomLink(file.data.owlbear)
+  return { path: file.path, ...(title && { title }), dms: parseDms(file.data.dm), ...(owlbear && { owlbear }), entries: parseJournal(file.data.journal) }
 }
 
 /** Whether `entry` is meant for the character `name` (no audience: everyone). */
