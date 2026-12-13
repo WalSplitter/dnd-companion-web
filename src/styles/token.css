@@ -1,0 +1,276 @@
+/* Token generator (TokenGeneratorDialog): a live preview on a chequered "transparent" stage, and the
+ * frame, colour, banner and size choices beside it — stacked on phones. Shares its header with the
+ * licenses dialog (`.licenses-head`, `.licenses-close`). */
+
+.token-dialog {
+  position: fixed;
+  max-height: calc(100dvh - 1.5rem);
+  overflow: visible;
+}
+.token-dialog::backdrop {
+  background: radial-gradient(circle at 50% 40%, rgb(0 0 0 / 0.45), rgb(0 0 0 / 0.75));
+  backdrop-filter: blur(3px);
+}
+.token-scroll {
+  max-height: calc(100dvh - 1.5rem);
+  overflow-y: auto;
+  overflow-x: clip;
+  overscroll-behavior: contain;
+  padding: 1.25rem;
+}
+@media (min-width: 640px) {
+  .token-scroll {
+    padding: 1.5rem;
+  }
+}
+
+.token-body {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+/* Side by side from tablet width: preview and export on the left, the choices on the right. */
+@media (min-width: 720px) {
+  .token-body {
+    grid-template-columns: 20rem minmax(0, 1fr);
+    align-items: start;
+    gap: 1.75rem;
+    margin-top: 1rem;
+  }
+}
+
+.token-stage-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+/* The chequerboard shows what will be transparent in the PNG. */
+.token-stage {
+  width: min(20rem, 100%);
+  aspect-ratio: 1;
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--color-trim) 22%, transparent);
+  background:
+    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--color-trim) 12%, transparent), transparent 70%),
+    repeating-conic-gradient(color-mix(in srgb, var(--color-fg) 7%, transparent) 0 25%, transparent 0 50%) 0 0 / 1.25rem 1.25rem;
+  box-shadow: inset 0 0 30px -10px rgb(0 0 0 / 0.6);
+}
+.token-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  border-radius: inherit;
+}
+.token-stage canvas:focus-visible {
+  outline: 2px solid var(--color-trim);
+  outline-offset: 3px;
+}
+
+.token-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.token-export {
+  display: grid;
+  gap: 0.6rem 1rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-trim) 15%, transparent);
+  padding-top: 0.85rem;
+}
+.token-export legend {
+  margin-bottom: 0.4rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-trim) 85%, var(--color-fg));
+}
+.token-download {
+  min-height: 2.6rem;
+}
+.token-hint {
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: var(--color-fg-muted);
+}
+/* Wide enough: sizes and the download button side by side, the hint below both. */
+@media (min-width: 480px) {
+  .token-export {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: end;
+  }
+  .token-hint {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Picture and name banner share a row where there is room. */
+.token-row {
+  display: grid;
+  gap: 0.9rem;
+}
+@media (min-width: 480px) {
+  .token-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+/* Class frames | General: a small underlined switch above the frame chips. */
+.token-tabs {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-trim) 18%, transparent);
+}
+.token-tabs button {
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  padding: 0.15rem 0 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-fg-muted);
+  cursor: pointer;
+}
+.token-tabs button:hover {
+  color: var(--color-fg);
+}
+.token-tabs button[aria-selected='true'] {
+  color: var(--color-trim);
+  border-bottom-color: var(--color-trim);
+}
+.token-controls fieldset {
+  min-width: 0;
+}
+.token-controls legend {
+  margin-bottom: 0.45rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-trim) 85%, var(--color-fg));
+}
+
+.token-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 1.75rem;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--color-trim) 25%, transparent);
+  background: var(--color-surface);
+  padding: 0.15rem 0.7rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-fg-muted);
+  cursor: pointer;
+  transition:
+    color 150ms,
+    border-color 150ms,
+    background-color 150ms;
+}
+.token-chip:hover {
+  color: var(--color-fg);
+  border-color: color-mix(in srgb, var(--color-trim) 50%, transparent);
+}
+.token-chip[aria-checked='true'] {
+  color: var(--color-trim);
+  border-color: color-mix(in srgb, var(--color-trim) 70%, transparent);
+  background: color-mix(in srgb, var(--color-trim) 14%, var(--color-surface));
+}
+
+.token-dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 9999px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.5);
+}
+
+.token-swatch {
+  position: relative;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 9999px;
+  border: 2px solid rgb(0 0 0 / 0.45);
+  cursor: pointer;
+  transition:
+    transform 150ms,
+    box-shadow 150ms;
+}
+.token-swatch:hover {
+  transform: scale(1.08);
+}
+.token-swatch[aria-checked='true'] {
+  box-shadow:
+    0 0 0 2px var(--color-surface),
+    0 0 0 4px var(--color-trim);
+}
+/* The custom colour: a rainbow disc around the native picker, which itself stays invisible. */
+.token-picker {
+  background: conic-gradient(#e94b4b, #e9c84b, #6ee94b, #4be9d6, #4b6ee9, #c84be9, #e94b4b);
+}
+.token-picker input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.token-picker:focus-within {
+  outline: 2px solid var(--color-trim);
+  outline-offset: 2px;
+}
+
+.token-range {
+  accent-color: var(--color-trim);
+}
+.token-link {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-fg-muted);
+  cursor: pointer;
+}
+.token-link:hover {
+  color: var(--color-trim);
+}
+
+/* The entry point, under the portrait in the Biography tab. */
+.token-open {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin: -0.25rem auto 1rem;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--color-trim) 25%, transparent);
+  background: var(--color-surface);
+  padding: 0.35rem 0.9rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-trim);
+  cursor: pointer;
+  transition:
+    border-color 150ms,
+    background-color 150ms;
+}
+.token-open:hover {
+  border-color: color-mix(in srgb, var(--color-trim) 60%, transparent);
+  background: color-mix(in srgb, var(--color-trim) 12%, var(--color-surface));
+}
+
+/* Size chips: the pixels, and what they are good for. */
+.token-size {
+  flex-direction: column;
+  gap: 0;
+  border-radius: 0.6rem;
+  padding: 0.3rem 0.75rem;
+  line-height: 1.2;
+}
+.token-size span {
+  font-size: 0.62rem;
+  font-weight: 500;
+  opacity: 0.8;
+}

@@ -1,9 +1,10 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Card } from '../../../components/Card'
 import { useT, type TranslationKey } from '../../../i18n/useI18n'
 import { classSummary, totalCharacterLevel } from '../../../rules/deriveStats'
 import type { AppearanceKey, CharacterFrontmatter } from '../../../vault/types'
 import { renderObsidianBody } from '../../../components/obsidian/renderObsidian'
+import { TokenGeneratorDialog } from '../../token-generator/TokenGeneratorDialog'
 import { KnivesCard } from './KnivesCard'
 
 const APPEARANCE_LABEL: Record<AppearanceKey, TranslationKey> = {
@@ -51,6 +52,7 @@ function Prompt({ title, children }: { title: string; children: ReactNode }) {
  */
 export function BiographyPanel({ character: c, story }: { character: CharacterFrontmatter; story: string | undefined }) {
   const t = useT()
+  const [tokenOpen, setTokenOpen] = useState(false)
   const bio = c.biography
   const rendered = renderObsidianBody(story)
   const prompts = [
@@ -98,6 +100,14 @@ export function BiographyPanel({ character: c, story }: { character: CharacterFr
               className="mx-auto mb-4 aspect-square w-full max-w-60 rounded-lg border-2 border-trim object-cover shadow-[0_0_0_3px_var(--color-surface),0_0_26px_-8px_var(--color-trim)]"
             />
           )}
+          <button type="button" onClick={() => setTokenOpen(true)} className="token-open" title={t('token.openHint')}>
+            <svg viewBox="0 0 24 24" className="size-4" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.75">
+              <circle cx="12" cy="12" r="8.5" />
+              <circle cx="12" cy="12" r="5.5" strokeOpacity="0.5" />
+            </svg>
+            {t('token.open')}
+          </button>
+          {tokenOpen && <TokenGeneratorDialog character={c} onClose={() => setTokenOpen(false)} />}
           <Facts rows={facts} />
         </Card>
         {(bio?.appearance || bio?.appearance_text) && (
