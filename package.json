@@ -13,29 +13,29 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@fontsource/cinzel": "^5.3.0",
-    "@fontsource/pixelify-sans": "^5.3.0",
-    "@fontsource/silkscreen": "^5.3.0",
+    "@fontsource/cinzel": "^5.3.1",
+    "@fontsource/pixelify-sans": "^5.3.1",
+    "@fontsource/silkscreen": "^5.3.1",
     "@owlbear-rodeo/sdk": "^3.1.0",
-    "js-yaml": "^5.4.1",
+    "js-yaml": "^5.6.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "react-router-dom": "^7.18.3",
-    "zustand": "^5.0.15"
+    "react-router-dom": "^7.18.7",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.3.3",
-    "@testing-library/jest-dom": "^7.0.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
-    "@types/node": "^26.6.5",
-    "@types/react": "^19.2.18",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.2.4",
-    "@vitejs/plugin-react": "^6.1.2",
-    "jsdom": "^30.0.1",
-    "oxlint": "^1.79.0",
-    "tailwindcss": "^4.3.3",
+    "@vitejs/plugin-react": "^6.3.1",
+    "jsdom": "^31.3.0",
+    "oxlint": "^1.97.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "~7.0.2",
-    "vite": "^8.3.5",
-    "vitest": "^5.0.2"
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   }
 }
