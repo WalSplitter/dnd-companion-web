@@ -117,6 +117,11 @@ export function campaignDmPatch(dms: string[]): FrontmatterPatch {
   return { kind: 'block', keyPath: ['dm'], value: dms.length > 0 ? dms : undefined, createIfMissing: true }
 }
 
+/** Sets the campaign journal's Owlbear Rodeo room (`owlbear:`); no link removes the key. */
+export function campaignOwlbearPatch(url: string | undefined): FrontmatterPatch {
+  return { kind: 'block', keyPath: ['owlbear'], value: url, createIfMissing: true }
+}
+
 /** Rewrites the character's whole `currency` key (own schema) — as a one-line flow map, matching how
  * the vault's inventory notes hand-write it. */
 export function currencyBlockPatch(currency: Currency): FrontmatterPatch {

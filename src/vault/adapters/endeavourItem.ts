@@ -106,7 +106,11 @@ const WEAPON_FORM_NAMES: [EndeavourWeaponForm, string[]][] = [
 
 function weaponFormOf(tags: string[], name: string): EndeavourWeaponForm | undefined {
   const tagged = WEAPON_FORM_TAGS.find(([, names]) => names.some((n) => hasTag(tags, `Gegenstand/Waffe/${n}`)))
-  if (tagged) return tagged[0]
+  return tagged ? tagged[0] : weaponFormFromName(name)
+}
+
+/** A weapon's form guessed from its name alone ("Langschwert" → sword) — for attacks without an item note. */
+export function weaponFormFromName(name: string): EndeavourWeaponForm | undefined {
   const lower = name.toLowerCase()
   return WEAPON_FORM_NAMES.find(([, words]) => words.some((w) => lower.includes(w)))?.[0]
 }

@@ -449,6 +449,8 @@ export interface CampaignJournal {
   title?: string
   /** GitHub logins allowed to write it (`dm:`). Empty: nobody has claimed it yet. */
   dms: string[]
+  /** The party's Owlbear Rodeo room (`owlbear:`) — an http(s) link anyone in the party may change. */
+  owlbear?: string
   /** Oldest first, like a character's journal. */
   entries: JournalEntry[]
 }

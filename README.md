@@ -31,6 +31,7 @@ No server · no database · no account.
 - 🐺 **A mentor for newcomers.** Splitter guides first-time players through the app with short tours and a quest log; runes explain the rules words. Optional, and off with one click.
 - 🎒 **Slot-grid inventory.** Drag items between backpacks and pouches, track charges, and equip gear on a character screen with body slots.
 - ✨ **Spells and resources.** Slots, mana, class pools, luck points, exhaustion, rests and a biography tab.
+- 🧙 **A living portrait.** The biography tab cuts the character out of their portrait (with an AI model that runs in your browser) and sets them in a scene for their class: breathing, cloak in the wind, their magic pulsing, and a signature move per class.
 - 🌳 **Skill tree.** The class from level 1 to 20 as a talent board, built from the class table in your vault.
 - 📖 **Journal and campaign log.** Players take notes per character; the DM keeps quests, people and places for the whole party.
 - 📜 **Reads your vault directly.** Frontmatter and `[[Wikilinks]]`, with hover previews like in Obsidian.
@@ -63,6 +64,7 @@ Your vault is read in the browser and not uploaded anywhere. Saving to a folder 
 - A GitHub vault is read and written through GitHub's API, directly from your browser, with your token. GitHub's [privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies to those requests.
 - The app is hosted on GitHub Pages. Like any web host, GitHub receives your IP address when you load it; see the same privacy statement.
 - Portraits that a vault links by web address are loaded from wherever they point.
+- The living portrait's cut-out downloads its AI model (about 100 MB, once) from [Hugging Face](https://huggingface.co/privacy), which receives your IP address for that download. The picture itself is processed in your browser and never uploaded. The model and your cut-outs stay in the browser's storage; the cut-out dialog can delete the model again.
 
 ## Documentation
 
@@ -109,4 +111,4 @@ Planned work is tracked in [GitHub issues](https://github.com/WalSplitter/dnd-co
 
 ## License
 
-[MIT](LICENSE). The app bundles open-source packages under their own licenses (MIT, BSD, SIL Open Font License); the build lists them with their license texts in `third-party-licenses.txt`, and **Licenses** in the app's footer shows them.
+[MIT](LICENSE). The app bundles open-source packages under their own licenses (MIT, BSD, Apache, SIL Open Font License); the build lists them with their license texts in `third-party-licenses.txt`, and **Licenses** in the app's footer shows them. ONNX Runtime's WebAssembly, used for the portrait cut-out, contains [Eigen](https://gitlab.com/libeigen/eigen) under the MPL-2.0. The AI model it downloads, [BiRefNet](https://github.com/ZhengPeng7/BiRefNet), is MIT-licensed.
