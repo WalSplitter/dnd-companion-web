@@ -16,6 +16,22 @@ export function findTourTarget(anchor: string): HTMLElement | null {
   return null
 }
 
+/** The target's box, grown by any popover open inside it (the roll log, the rest menu): those hang
+ * out of the target as `absolute` children, which its own box leaves out — so the fog would cover
+ * them and the bubble sit on them. */
+function measureTarget(el: HTMLElement): TargetBox {
+  let { top, left, right, bottom } = el.getBoundingClientRect()
+  for (const popover of el.querySelectorAll<HTMLElement>('[role="dialog"]')) {
+    const r = popover.getBoundingClientRect()
+    if (r.width === 0 || r.height === 0) continue
+    top = Math.min(top, r.top)
+    left = Math.min(left, r.left)
+    right = Math.max(right, r.right)
+    bottom = Math.max(bottom, r.bottom)
+  }
+  return { top, left, width: right - left, height: bottom - top }
+}
+
 const same = (a: TargetBox | null, b: TargetBox | null) =>
   a === b ||
   (a !== null && b !== null && Math.abs(a.top - b.top) < 1 && Math.abs(a.left - b.left) < 1 && Math.abs(a.width - b.width) < 1 && Math.abs(a.height - b.height) < 1)
@@ -61,8 +77,7 @@ export function useTourTarget(anchor: string | undefined): TargetBox | null {
           resized.observe(el)
         }
       }
-      const r = el?.getBoundingClientRect()
-      const next = r ? { top: r.top, left: r.left, width: r.width, height: r.height } : null
+      const next = el ? measureTarget(el) : null
       if (first || !same(last, next)) {
         first = false
         last = next

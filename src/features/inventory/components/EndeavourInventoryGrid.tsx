@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import { SectionTitle } from '../../../components/SectionTitle'
 import { WIDE_QUERY } from '../../../layout/shell'
 import { useMediaQuery } from '../../../utils/viewport'
@@ -472,7 +472,12 @@ export function EndeavourInventoryGrid({
   // keyed columns, while the sidebar keeps its place — and what was typed into its search.
   const columns = wide
     ? [...(loadout ? [{ key: 'loadout', content: loadout }] : []), { key: 'containers', content: containerCards }]
-    : [{ key: 'main', content: [loadout, containerCards] }]
+    : [
+        {
+          key: 'main',
+          content: [<Fragment key="loadout">{loadout}</Fragment>, <Fragment key="containers">{containerCards}</Fragment>],
+        },
+      ]
   const grid = !wide
     ? 'grid-cols-1 lg:grid-cols-[3fr_2fr]'
     : loadout

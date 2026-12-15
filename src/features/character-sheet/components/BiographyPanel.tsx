@@ -95,7 +95,7 @@ export function BiographyPanel({ character: c, story }: { character: CharacterFr
       <div className="space-y-4">
         <Card title={t('bio.profile')}>
           <LivingPortrait character={c} />
-          <button type="button" onClick={() => setTokenOpen(true)} className="token-open" title={t('token.openHint')}>
+          <button type="button" data-tour="bio.token" onClick={() => setTokenOpen(true)} className="token-open" title={t('token.openHint')}>
             <svg viewBox="0 0 24 24" className="size-4" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.75">
               <circle cx="12" cy="12" r="8.5" />
               <circle cx="12" cy="12" r="5.5" strokeOpacity="0.5" />
@@ -138,7 +138,11 @@ export function BiographyPanel({ character: c, story }: { character: CharacterFr
             </div>
           </Card>
         )}
-        {bio?.knives && <KnivesCard knives={bio.knives} />}
+        {bio?.knives && (
+          <div data-tour="bio.knives">
+            <KnivesCard knives={bio.knives} />
+          </div>
+        )}
       </div>
     </div>
   )

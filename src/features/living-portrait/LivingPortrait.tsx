@@ -319,7 +319,7 @@ export function LivingPortrait({ character }: { character: CharacterFrontmatter 
   )
 
   return (
-    <figure className="living-portrait" aria-label={t('portrait.label', { name: character.name })} style={{ '--lp-accent': effectColor } as CSSProperties}>
+    <figure data-tour="bio.portrait" className="living-portrait" aria-label={t('portrait.label', { name: character.name })} style={{ '--lp-accent': effectColor } as CSSProperties}>
       <div ref={stageRef} className={`lp-stage ${mode === 'power' ? 'is-power' : ''} ${paused ? 'is-paused' : ''}`} onPointerMove={onPointerMove} onPointerLeave={onPointerLeave}>
         <canvas ref={sceneRef} className="lp-scene" aria-hidden />
         <canvas ref={backRef} className="lp-layer lp-back" aria-hidden />
