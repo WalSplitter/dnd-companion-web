@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { Suspense, useEffect, useRef } from 'react'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AppFooter } from './components/AppFooter'
 import { ErrorToaster } from './components/ErrorToaster'
@@ -16,9 +16,9 @@ import { QuestMenu } from './onboarding/QuestMenu'
 import { AmbientLayer } from './theme/AmbientLayer'
 import { ThemeEffect, ThemeSwitcher } from './theme/ThemeSwitcher'
 import { VaultLoaderControls } from './features/vault-access/VaultLoaderControls'
-import { CharacterListPage, CharacterSheetPage, TablePage } from './routes/lazyPages'
+import { CharacterListPage, CharacterSheetPage, DmToolsPage, TablePage } from './routes/lazyPages'
 import { StartPage } from './routes/StartPage'
-import { CHARACTER_ROUTE, PARTY_ROUTE } from './routes/paths'
+import { CHARACTER_ROUTE, DM_ROUTE, PARTY_ROUTE } from './routes/paths'
 import { VaultLayout } from './routes/VaultLayout'
 import { useVaultStore } from './store/vaultStore'
 
@@ -109,6 +109,14 @@ function App() {
           <PageErrorBoundary key={pathname}>
             <Routes>
               <Route path="/" element={<StartPage />} />
+              <Route
+                path={DM_ROUTE}
+                element={
+                  <Suspense fallback={null}>
+                    <DmToolsPage />
+                  </Suspense>
+                }
+              />
               <Route element={<VaultLayout />}>
                 <Route path={PARTY_ROUTE} element={<CharacterListPage />} />
                 <Route path={CHARACTER_ROUTE} element={<CharacterSheetPage />} />

@@ -12,6 +12,7 @@ import { isFileSystemAccessSupported } from '../vault/vaultLoader'
 import { inOwlbear } from '../owlbear/host'
 import { ContinueCard } from './start/ContinueCard'
 import { CurrentVaultBar } from './start/CurrentVaultBar'
+import { DmPortal } from './start/DmPortal'
 import { Embers } from './start/Embers'
 import { FeatureStrip, FeatureWing } from './start/FeatureStrip'
 import { useShellWidth } from '../layout/shell'
@@ -183,8 +184,13 @@ export function StartPage() {
           <div data-tour="start.portals" className="grid grid-cols-1 gap-4 short:gap-3 tall:gap-6 md:grid-cols-2 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)]">
             {/* `min-w-0` with the `minmax(0, …)` tracks: a long vault name truncates instead of
                 widening its column and squeezing the other cards. */}
-            <div className="rise-in min-w-0 md:col-span-2 lg:col-span-1 lg:row-span-2" style={{ '--i': 4 } as CSSProperties}>
-              <ContinueCard onOpen={(r, target) => void openRecent(r, target)} />
+            {/* The DM's way in shares the first column with the journey card, taking room the card
+                leaves empty, so the start page still fits on one screen. */}
+            <div className="flex min-w-0 flex-col gap-4 short:gap-3 tall:gap-6 md:col-span-2 lg:col-span-1 lg:row-span-2">
+              <div className="rise-in min-h-0 flex-1" style={{ '--i': 4 } as CSSProperties}>
+                <ContinueCard onOpen={(r, target) => void openRecent(r, target)} />
+              </div>
+              <DmPortal />
             </div>
 
             {!isFileSystemAccessSupported() && githubCard}

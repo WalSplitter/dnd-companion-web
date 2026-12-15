@@ -1,0 +1,70 @@
+import { create } from 'zustand'
+import { readStoredJson, writeStoredJson } from '../../utils/storage'
+import { EMPTY_INITIATIVE, type InitiativeState } from './initiative'
+
+const INITIATIVE_KEY = 'dnd-companion-dm-initiative'
+const ENCOUNTER_KEY = 'dnd-companion-dm-encounter'
+
+export interface EncounterMonster {
+  id: string
+  name: string
+  cr: string
+  count: number
+}
+
+export interface EncounterPlan {
+  /** One entry per hero. */
+  levels: number[]
+  monsters: EncounterMonster[]
+}
+
+const DEFAULT_ENCOUNTER: EncounterPlan = { levels: [3, 3, 3, 3], monsters: [] }
+
+function isInitiativeState(value: unknown): value is InitiativeState {
+  const v = value as InitiativeState | undefined
+  return !!v && Array.isArray(v.combatants) && typeof v.round === 'number'
+}
+
+function isEncounterPlan(value: unknown): value is EncounterPlan {
+  const v = value as EncounterPlan | undefined
+  return !!v && Array.isArray(v.levels) && v.levels.every((l) => typeof l === 'number') && Array.isArray(v.monsters)
+}
+
+interface DmState {
+  initiative: InitiativeState
+  encounter: EncounterPlan
+  setInitiative: (update: (s: InitiativeState) => InitiativeState) => void
+  setEncounter: (update: (s: EncounterPlan) => EncounterPlan) => void
+}
+
+/**
+ * The DM tools' state, remembered on this device between sessions: a fight paused at the end of
+ * an evening picks up where it stopped. Not part of any vault — the DM's screen, not the campaign's.
+ */
+export const useDmStore = create<DmState>()((set) => {
+  const storedInitiative = readStoredJson(INITIATIVE_KEY)
+  const storedEncounter = readStoredJson(ENCOUNTER_KEY)
+  return {
+    initiative: isInitiativeState(storedInitiative) ? storedInitiative : EMPTY_INITIATIVE,
+    encounter: isEncounterPlan(storedEncounter) ? storedEncounter : DEFAULT_ENCOUNTER,
+    setInitiative: (update) =>
+      set((s) => {
+        const initiative = update(s.initiative)
+        writeStoredJson(INITIATIVE_KEY, initiative)
+        return { initiative }
+      }),
+    setEncounter: (update) =>
+      set((s) => {
+        const encounter = update(s.encounter)
+        writeStoredJson(ENCOUNTER_KEY, encounter)
+        return { encounter }
+      }),
+  }
+})
+
+let counter = 0
+/** A fresh id for a combatant or a monster row. */
+export function newId(): string {
+  counter += 1
+  return `${Date.now().toString(36)}-${counter}`
+}

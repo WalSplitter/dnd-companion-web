@@ -98,3 +98,15 @@ export function PaletteIcon() {
     </svg>
   )
 }
+
+/** A folding DM screen with a d20 peeking over it. */
+export function ScreenIcon() {
+  return (
+    <svg viewBox="0 0 48 48" className="portal-float size-9" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
+      <path d="M24 9 37 6l7 4v28l-7-3-13 3-13-3-7 3V10l7-4Z" fill="color-mix(in srgb, currentColor 12%, transparent)" />
+      <path d="M11 6v29M24 9v29M37 6v29" strokeOpacity="0.6" />
+      <path d="M17.5 17 24 13.5l6.5 3.5v7L24 27.5 17.5 24Z" fill="color-mix(in srgb, currentColor 22%, transparent)" />
+      <path d="m17.5 17 6.5 3.5 6.5-3.5M24 20.5v7" strokeOpacity="0.7" />
+    </svg>
+  )
+}
