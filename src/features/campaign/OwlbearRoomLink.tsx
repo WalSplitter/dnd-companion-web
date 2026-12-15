@@ -1,9 +1,9 @@
 import { useId, useState, type FormEvent } from 'react'
 import { useT } from '../../i18n/useI18n'
-import { useCanEdit } from '../../store/canEdit'
 import { useVaultStore } from '../../store/vaultStore'
 import { Icon, type IconProps } from '../../theme/topicIcons'
 import { parseRoomLink } from '../../vault/adapters/campaignJournal'
+import { useOwlbearRoom } from './useOwlbearRoom'
 import { CheckIcon, PencilIcon } from '../journal/journalKinds'
 
 /** A box with an arrow leaving it: opens in a new tab. */
@@ -38,10 +38,8 @@ const ICON_SEGMENT = `${SEGMENT} w-7 !px-0 text-fg-muted hover:bg-surface-2 hove
  */
 export function OwlbearRoomLink() {
   const t = useT()
-  const url = useVaultStore((s) => s.vault.campaign?.owlbear)
-  const hasCampaign = useVaultStore((s) => s.vault.campaign !== undefined)
+  const { url, canEdit } = useOwlbearRoom()
   const setOwlbear = useVaultStore((s) => s.setCampaignOwlbear)
-  const canEdit = useCanEdit() && hasCampaign
   const [draft, setDraft] = useState<string | null>(null)
   const [invalid, setInvalid] = useState(false)
   const inputId = useId()
@@ -67,7 +65,7 @@ export function OwlbearRoomLink() {
 
   if (draft !== null) {
     return (
-      <div className="flex flex-col gap-1 max-sm:w-full">
+      <div data-tour="party.owlbearRoom" className="flex flex-col gap-1 max-sm:w-full">
         <form onSubmit={save} noValidate className={`${PILL} focus-within:border-trim/60 ${invalid ? '!border-danger/60' : ''}`}>
           <MapIcon className="ml-2 size-4 shrink-0 text-trim" />
           <label htmlFor={inputId} className="sr-only">
@@ -113,6 +111,7 @@ export function OwlbearRoomLink() {
     return (
       <button
         type="button"
+        data-tour="party.owlbearRoom"
         onClick={startEditing}
         title={t('owlbear.roomAddHint')}
         className="flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-dashed border-trim/30 px-3 text-xs font-semibold text-fg-muted transition hover:border-trim/60 hover:text-trim"
@@ -124,7 +123,7 @@ export function OwlbearRoomLink() {
   }
 
   return (
-    <div className={PILL}>
+    <div data-tour="party.owlbearRoom" className={PILL}>
       <a href={url} target="_blank" rel="noopener noreferrer" title={url} className={`${SEGMENT} text-trim hover:bg-trim/15`}>
         <MapIcon className="size-4" />
         {t('owlbear.roomOpen')}

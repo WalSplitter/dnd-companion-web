@@ -2,6 +2,8 @@ import { matchPath } from 'react-router-dom'
 
 /** The party page. */
 export const PARTY_ROUTE = '/characters'
+/** The DM tools (initiative, encounter balance, secret rolls, oracle). */
+export const DM_ROUTE = '/dm'
 /** A character's sheet, as `App` routes it. */
 export const CHARACTER_ROUTE = '/characters/:characterName'
 

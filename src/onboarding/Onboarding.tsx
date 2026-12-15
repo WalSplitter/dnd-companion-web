@@ -5,16 +5,17 @@ import { characterNameFromPath } from '../routes/paths'
 import { cannotHover, clamp } from '../utils/viewport'
 import { onCharacterEdit, useHasChronicle, useVaultStore } from '../store/vaultStore'
 import { useThemeStore } from '../theme/themeStore'
+import { useHasOwlbearRoomLink } from '../features/campaign/useOwlbearRoom'
 import { SplitterPortrait, SplitterWisp, type SplitterMood } from './Splitter'
 import { FogSpotlight } from './FogSpotlight'
 import { QuestBubble, type BubbleAction } from './QuestBubble'
 import { QuestLog } from './QuestLog'
-import { ACT_TITLES, QUESTS, questById, questObjective, type Quest, type QuestStep } from './questCatalog'
+import { ACT_TITLES, QUESTS, questById, questObjective, UNMET_TEXTS, type Quest, type QuestStep } from './questCatalog'
 import { onQuestAction, reportQuestAction } from './questEvents'
 import { isActDone, isJourneyDone, nextQuest } from './questProgress'
 import { useQuestStore, type QuestNotice } from './questStore'
 import { findTourTarget, useTourTarget, type TargetBox } from './useTourTarget'
-import { questPageOf, usePageQuest, useStartQuest } from './useStartQuest'
+import { fitsQuest, questPageOf, useMetNeeds, usePageQuest, useStartQuest } from './useStartQuest'
 import { WelcomeDialog } from './WelcomeDialog'
 
 /** Where Splitter's shard hovers during a tour: at the lit element's top-left corner, kept on screen
@@ -120,12 +121,12 @@ function useQuestReporting() {
   )
 }
 
-/** What a quest says instead of its tour when what it `needs` isn't there: no chronicle in the vault,
- * no spellcaster on the sheet. */
-const UNMET_STEP: Record<NonNullable<Quest['needs']>, QuestStep> = {
-  history: { text: 'quest.storiesChronicle.noHistory' },
-  spells: { text: 'quest.gearCast.noCaster' },
-}
+/** The one step a quest shrinks to when what it `needs` isn't there — built once, so the step stays
+ * the same object from render to render (the effects below depend on it). */
+const UNMET_STEPS = Object.fromEntries(Object.entries(UNMET_TEXTS).map(([need, text]) => [need, { text }])) as Record<
+  NonNullable<Quest['needs']>,
+  QuestStep
+>
 
 /** The running tour step: fog, Splitter's shard at the target, the dialogue with its portrait. */
 function TourStep({ quest, stepIndex }: { quest: Quest; stepIndex: number }) {
@@ -133,12 +134,13 @@ function TourStep({ quest, stepIndex }: { quest: Quest; stepIndex: number }) {
   const startQuest = useStartQuest()
   const inSample = useVaultStore((s) => s.source === 'sample')
   const hasChronicle = useHasChronicle()
-  const sheetName = characterNameFromPath(useLocation().pathname)
-  const casts = useVaultStore((s) => Boolean(s.vault.characters.find((c) => c.frontmatter.name === sheetName)?.frontmatter.spellcasting))
+  const hasRoomLink = useHasOwlbearRoomLink()
+  const met = useMetNeeds(characterNameFromPath(useLocation().pathname))
   // Without what it needs (`useStartQuest` found no sheet that fits), the quest shrinks to one step
   // that explains it and offers the arena.
-  const unmet = (quest.needs === 'history' && !hasChronicle) || (quest.needs === 'spells' && !casts)
-  const step = unmet && quest.needs ? UNMET_STEP[quest.needs] : quest.steps[stepIndex]
+  const unmet =
+    quest.needs === 'history' ? !hasChronicle : quest.needs === 'owlbearRoom' ? !hasRoomLink : quest.needs ? !fitsQuest(quest, met) : false
+  const step = unmet && quest.needs ? UNMET_STEPS[quest.needs] : quest.steps[stepIndex]
   const total = unmet ? 1 : quest.steps.length
   const box = useTourTarget(step.target)
   const blocked = practiceBlocked(quest) && step.until !== undefined && step.until !== 'click'

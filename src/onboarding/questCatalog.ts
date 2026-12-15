@@ -40,9 +40,10 @@ export interface Quest {
   steps: QuestStep[]
   /** Its action changes the character, so it's only done for real in the sample vault (the "arena"). */
   practice?: boolean
-  /** A sheet quest that needs a spellcaster, or a party quest that needs a chronicle (a GitHub or the
-   * sample vault) — without one it only explains and offers the arena. */
-  needs?: 'spells' | 'history'
+  /** A sheet quest that needs a spellcaster, a Biography tab or knives on the character; a party
+   * quest that needs a chronicle (a GitHub or the sample vault) or the Owlbear room pill (a room link,
+   * or a vault the player may write) — without it the quest only explains and offers the arena. */
+  needs?: 'spells' | 'biography' | 'knives' | 'history' | 'owlbearRoom'
   /** What completes the quest when done outside the tour; defaults to the action its last step waits for. */
   goal?: QuestAction
 }
@@ -55,6 +56,16 @@ export const ACT_TITLES: Record<ActId, TranslationKey> = {
   stories: 'quest.act.stories',
   epilogue: 'quest.act.epilogue',
   side: 'quest.act.side',
+}
+
+/** What a quest says instead of its tour when what it `needs` isn't there: no spellcaster, biography or
+ * knives on the sheet, no chronicle in the vault, no Owlbear room pill to show. */
+export const UNMET_TEXTS: Record<NonNullable<Quest['needs']>, TranslationKey> = {
+  spells: 'quest.gearCast.noCaster',
+  biography: 'quest.storiesBiography.noBiography',
+  knives: 'quest.storiesKnives.noKnives',
+  history: 'quest.storiesChronicle.noHistory',
+  owlbearRoom: 'quest.sideOwlbear.noRoom',
 }
 
 const SHEET_TAB = 'sheet.tab.sheet'
@@ -91,7 +102,7 @@ export const QUESTS: readonly Quest[] = [
     page: 'party',
     steps: [
       { target: 'party.tab.compare', text: 'quest.partyCompare.s1', until: 'click' },
-      { target: 'party.content', text: 'quest.partyCompare.s2' },
+      { target: 'party.content', text: 'quest.partyCompare.s2', touchText: 'quest.partyCompare.s2Touch', tab: 'party.tab.compare' },
     ],
   },
   {
@@ -188,7 +199,7 @@ export const QUESTS: readonly Quest[] = [
     practice: true,
     steps: [
       { target: 'sheet.tab.inventory', text: 'quest.gearEquip.s1', until: 'click' },
-      { target: 'sheet.panel', text: 'quest.gearEquip.s2', until: 'equip' },
+      { target: 'sheet.panel', text: 'quest.gearEquip.s2', tab: 'sheet.tab.inventory', until: 'equip' },
     ],
   },
   {
@@ -201,7 +212,7 @@ export const QUESTS: readonly Quest[] = [
     needs: 'spells',
     steps: [
       { target: 'sheet.tab.spells', text: 'quest.gearCast.s1', until: 'click' },
-      { target: 'sheet.panel', text: 'quest.gearCast.s2', until: 'cast' },
+      { target: 'sheet.panel', text: 'quest.gearCast.s2', tab: 'sheet.tab.spells', until: 'cast' },
     ],
   },
   {
@@ -212,7 +223,7 @@ export const QUESTS: readonly Quest[] = [
     page: 'sheet',
     steps: [
       { target: 'sheet.tab.skills', text: 'quest.gearSkillTree.s1', until: 'click' },
-      { target: 'sheet.panel', text: 'quest.gearSkillTree.s2' },
+      { target: 'sheet.panel', text: 'quest.gearSkillTree.s2', tab: 'sheet.tab.skills' },
     ],
   },
 
@@ -225,7 +236,32 @@ export const QUESTS: readonly Quest[] = [
     practice: true,
     steps: [
       { target: 'sheet.tab.journal', text: 'quest.storiesJournal.s1', until: 'click' },
-      { target: 'sheet.panel', text: 'quest.storiesJournal.s2', until: 'journal' },
+      { target: 'sheet.panel', text: 'quest.storiesJournal.s2', tab: 'sheet.tab.journal', until: 'journal' },
+    ],
+  },
+  {
+    id: 'stories-biography',
+    act: 'stories',
+    icon: '🎭',
+    title: 'quest.storiesBiography.title',
+    page: 'sheet',
+    needs: 'biography',
+    steps: [
+      { target: 'sheet.tab.biography', text: 'quest.storiesBiography.s1', until: 'click' },
+      { target: 'bio.portrait', text: 'quest.storiesBiography.s2', tab: 'sheet.tab.biography' },
+      { target: 'bio.token', text: 'quest.storiesBiography.s3', tab: 'sheet.tab.biography' },
+    ],
+  },
+  {
+    id: 'stories-knives',
+    act: 'stories',
+    icon: '🗡️',
+    title: 'quest.storiesKnives.title',
+    page: 'sheet',
+    needs: 'knives',
+    steps: [
+      { target: 'bio.knives', text: 'quest.storiesKnives.s1', tab: 'sheet.tab.biography' },
+      { target: 'bio.knives', text: 'quest.storiesKnives.s2', tab: 'sheet.tab.biography' },
     ],
   },
   {
@@ -236,7 +272,7 @@ export const QUESTS: readonly Quest[] = [
     page: 'party',
     steps: [
       { target: 'party.tab.campaign', text: 'quest.storiesCampaign.s1', until: 'click' },
-      { target: 'party.content', text: 'quest.storiesCampaign.s2' },
+      { target: 'party.content', text: 'quest.storiesCampaign.s2', tab: 'party.tab.campaign' },
     ],
   },
   {
@@ -290,8 +326,9 @@ export const QUESTS: readonly Quest[] = [
     act: 'side',
     icon: '🦉',
     title: 'quest.sideOwlbear.title',
-    page: 'any',
-    steps: [{ text: 'quest.sideOwlbear.s1' }],
+    page: 'party',
+    needs: 'owlbearRoom',
+    steps: [{ text: 'quest.sideOwlbear.s1' }, { target: 'party.owlbearRoom', text: 'quest.sideOwlbear.s2' }],
   },
 ]
 
