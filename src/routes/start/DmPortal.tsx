@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { DM_TOOLS, toolTitleKey } from '../../features/dm-tools/guideContent'
 import { useT } from '../../i18n/useI18n'
 import { loadDmTools } from '../lazyPages'
 import { DM_ROUTE } from '../paths'
@@ -12,7 +13,7 @@ const prefetchDmTools = () => void loadDmTools().catch(() => {})
 export function DmPortal() {
   const t = useT()
   const navigate = useNavigate()
-  const tools = [t('dm.init.title'), t('dm.enc.title'), t('dm.dice.title'), t('dm.oracle.title')]
+  const tools = DM_TOOLS.map((tool) => t(toolTitleKey(tool)))
 
   return (
     <div className="rise-in" style={{ '--i': 8 } as CSSProperties}>
