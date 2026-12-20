@@ -1,0 +1,612 @@
+/*
+ * The printable character sheet (`features/print-sheet/PrintSheet.tsx`): black ink on white paper,
+ * independent of the app's theme. On screen `.ps-preview` shows it as a sheet of paper; in print
+ * everything else on the page is hidden (see the `@media print` block at the end).
+ */
+
+.print-sheet {
+  --ps-ink: #1a1a1a;
+  --ps-muted: #5a5a5a;
+  --ps-line: #9a9a9a;
+  --ps-faint: #d4d4d4;
+  color: var(--ps-ink);
+  background: #fff;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 9.5pt;
+  line-height: 1.35;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.print-sheet a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Wikilinks in feature and spell texts are buttons with a tinted chip in the app; on paper plain text. */
+.print-sheet button {
+  border: none;
+  background: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+}
+
+.ps-preview {
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+}
+
+.ps-preview .print-sheet {
+  width: 210mm;
+  min-height: 297mm;
+  padding: 12mm;
+  box-shadow: 0 2px 18px rgb(0 0 0 / 0.35);
+  border-radius: 2px;
+}
+
+/* Headings */
+.ps-h2 {
+  margin: 0 0 1.5mm;
+  border-bottom: 1.5px solid var(--ps-ink);
+  font-family: var(--font-display);
+  font-size: 9pt;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.ps-h3 {
+  margin: 1.5mm 0 1mm;
+  font-family: var(--font-display);
+  font-size: 7.5pt;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ps-muted);
+}
+
+.ps-section {
+  margin-top: 4mm;
+  break-inside: avoid;
+}
+
+/* Long sections may run over a page break; their groups stay whole where they can. */
+.ps-section.ps-flow,
+.ps-section.ps-page-break {
+  break-inside: auto;
+}
+
+.ps-group {
+  break-inside: avoid;
+}
+
+.ps-page-break {
+  break-before: page;
+}
+
+.ps-preview .ps-page-break {
+  margin-top: 10mm;
+  padding-top: 6mm;
+  border-top: 1px dashed var(--ps-faint);
+}
+
+/* Header */
+.ps-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 4mm;
+  padding-bottom: 3mm;
+  border-bottom: 2px solid var(--ps-ink);
+}
+
+.ps-portrait {
+  width: 24mm;
+  height: 24mm;
+  object-fit: cover;
+  border: 1px solid var(--ps-ink);
+  border-radius: 2px;
+  filter: grayscale(1);
+}
+
+.ps-head-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.ps-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20pt;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+}
+
+.ps-sub {
+  margin: 1mm 0 0;
+  color: var(--ps-muted);
+}
+
+.ps-head-boxes {
+  display: flex;
+  gap: 2mm;
+}
+
+/* A line to write on, with its label in front */
+.ps-line {
+  display: flex;
+  align-items: baseline;
+  gap: 2mm;
+  margin: 2mm 0 0;
+  font-size: 8pt;
+  color: var(--ps-muted);
+}
+
+.ps-rule {
+  flex: 1;
+  min-height: 1.2em;
+  border-bottom: 1px solid var(--ps-line);
+  color: var(--ps-ink);
+  font-size: 9pt;
+}
+
+/* Value boxes */
+.ps-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2mm;
+  margin-top: 3mm;
+}
+
+.ps-box {
+  display: flex;
+  min-width: 17mm;
+  flex-direction: column;
+  align-items: center;
+  border: 1.2px solid var(--ps-ink);
+  border-radius: 2mm;
+  padding: 1.2mm 2mm 1mm;
+  text-align: center;
+}
+
+.ps-box-wide {
+  min-width: 26mm;
+}
+
+.ps-box-value {
+  min-height: 1.3em;
+  font-size: 14pt;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.ps-box-label {
+  font-family: var(--font-display);
+  font-size: 6pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ps-box-sub {
+  font-size: 7pt;
+  color: var(--ps-muted);
+}
+
+/* Pools: tick boxes or "__ / max" */
+.ps-trackers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5mm 5mm;
+  margin-top: 2.5mm;
+}
+
+.ps-pool {
+  display: flex;
+  align-items: center;
+  gap: 1.5mm;
+}
+
+.ps-pool-label {
+  font-size: 8pt;
+  color: var(--ps-muted);
+}
+
+.ps-pool-fill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 1mm;
+}
+
+.ps-write {
+  display: inline-block;
+  min-width: 9mm;
+  border-bottom: 1px solid var(--ps-line);
+  text-align: center;
+  font-weight: 700;
+}
+
+.ps-ticks {
+  display: inline-flex;
+  gap: 0.8mm;
+}
+
+.ps-tick {
+  position: relative;
+  width: 3.2mm;
+  height: 3.2mm;
+  border: 1px solid var(--ps-ink);
+  border-radius: 0.5mm;
+}
+
+.ps-tick.is-crossed::before,
+.ps-tick.is-crossed::after {
+  content: '';
+  position: absolute;
+  inset: 45% -10%;
+  height: 1px;
+  background: var(--ps-ink);
+  transform: rotate(45deg);
+}
+
+.ps-tick.is-crossed::after {
+  transform: rotate(-45deg);
+}
+
+.ps-death {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5mm;
+  font-size: 8pt;
+  color: var(--ps-muted);
+}
+
+/* Attributes and skills */
+.ps-columns {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 6mm;
+}
+
+.ps-abilities {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2mm;
+}
+
+.ps-abilities-8 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.ps-ability {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 1.2px solid var(--ps-ink);
+  border-radius: 2mm;
+  padding: 1.2mm 1mm;
+  text-align: center;
+}
+
+.ps-ability.is-core {
+  border-width: 2.2px;
+}
+
+.ps-ability-abbr {
+  font-family: var(--font-display);
+  font-size: 7pt;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.ps-ability-mod {
+  font-size: 15pt;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.ps-ability-score,
+.ps-ability-name {
+  min-width: 8mm;
+  border: 1px solid var(--ps-line);
+  border-radius: 1mm;
+  padding: 0 1mm;
+  font-size: 7.5pt;
+}
+
+.ps-ability-name {
+  border: none;
+  color: var(--ps-muted);
+}
+
+.ps-ability-save {
+  display: flex;
+  align-items: center;
+  gap: 1mm;
+  margin-top: 1mm;
+  font-size: 7.5pt;
+}
+
+.ps-dot {
+  display: inline-block;
+  width: 2.4mm;
+  height: 2.4mm;
+  flex-shrink: 0;
+  border: 1px solid var(--ps-ink);
+  border-radius: 50%;
+}
+
+.ps-dot.is-filled {
+  background: var(--ps-ink);
+}
+
+.ps-dot.is-double {
+  box-shadow: 0 0 0 0.6mm #fff, 0 0 0 0.9mm var(--ps-ink);
+}
+
+.ps-skills {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ps-skills li {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  padding: 0.45mm 0;
+  border-bottom: 1px dotted var(--ps-faint);
+}
+
+.ps-skills li:not(.is-trained) .ps-skill-name {
+  color: var(--ps-muted);
+}
+
+.ps-skills li.is-trained .ps-skill-bonus {
+  font-weight: 700;
+}
+
+.ps-skill-rank {
+  width: 5mm;
+  font-size: 7pt;
+  color: var(--ps-muted);
+  text-align: right;
+}
+
+.ps-skill-bonus {
+  width: 7mm;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ps-skill-name {
+  flex: 1;
+}
+
+.ps-skill-ability {
+  font-size: 6.5pt;
+  letter-spacing: 0.08em;
+  color: var(--ps-muted);
+}
+
+/* Tables (attacks, spells) */
+.ps-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.ps-table th {
+  border-bottom: 1px solid var(--ps-ink);
+  padding: 0.6mm 1.5mm;
+  font-family: var(--font-display);
+  font-size: 6.5pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.ps-table td {
+  border-bottom: 1px solid var(--ps-faint);
+  padding: 0.8mm 1.5mm;
+  vertical-align: top;
+}
+
+.ps-table tr {
+  break-inside: avoid;
+}
+
+.ps-blank-row td {
+  height: 5.5mm;
+}
+
+.ps-spells td {
+  font-size: 8.5pt;
+}
+
+.ps-spell-row:has(+ .ps-spell-text) td {
+  border-bottom: none;
+}
+
+.ps-spell-text td {
+  padding-top: 0;
+  color: var(--ps-muted);
+  font-size: 8pt;
+}
+
+.ps-spell-text p {
+  margin: 0 0 1mm;
+}
+
+.ps-tag {
+  margin-left: 1.5mm;
+  border: 1px solid var(--ps-ink);
+  border-radius: 1mm;
+  padding: 0 0.8mm;
+  font-size: 6.5pt;
+  font-weight: 700;
+}
+
+.ps-strong {
+  font-weight: 700;
+}
+
+.ps-muted {
+  color: var(--ps-muted);
+}
+
+.ps-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Lists */
+.ps-dl {
+  margin: 0;
+}
+
+.ps-dl > div {
+  display: grid;
+  grid-template-columns: 26mm 1fr;
+  gap: 2mm;
+  padding: 0.6mm 0;
+  border-bottom: 1px dotted var(--ps-faint);
+}
+
+.ps-dl dt {
+  color: var(--ps-muted);
+  font-size: 8pt;
+}
+
+.ps-dl dd {
+  margin: 0;
+}
+
+.ps-features {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  columns: 2;
+  column-gap: 6mm;
+}
+
+.ps-features li {
+  margin-bottom: 1.5mm;
+  break-inside: avoid;
+}
+
+.ps-feature-text {
+  font-size: 8.5pt;
+}
+
+.ps-inventory {
+  columns: 3;
+  column-gap: 6mm;
+  margin-top: 1mm;
+}
+
+.ps-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ps-items li {
+  display: flex;
+  justify-content: space-between;
+  gap: 2mm;
+  padding: 0.4mm 0;
+  border-bottom: 1px dotted var(--ps-faint);
+}
+
+.ps-story {
+  margin-top: 2mm;
+  font-size: 8.5pt;
+}
+
+.ps-story p {
+  margin: 0 0 1.5mm;
+}
+
+/* Ruled lines for notes */
+.ps-lines {
+  height: 230mm;
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(7mm - 1px), var(--ps-line) calc(7mm - 1px), var(--ps-line) 7mm);
+}
+
+.ps-lines-short {
+  height: 28mm;
+}
+
+.ps-legend {
+  margin: 1.5mm 0 0;
+  font-size: 7pt;
+  color: var(--ps-muted);
+}
+
+.ps-footer {
+  margin-top: 6mm;
+  padding-top: 1.5mm;
+  border-top: 1px solid var(--ps-faint);
+  font-size: 7pt;
+  color: var(--ps-muted);
+  text-align: right;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 11mm;
+  }
+
+  /* While the printable sheet is on the page, paper gets the sheet alone: the app's header, footer,
+     backdrop, toasts and guides go, and the page frame loses its padding and width limit. */
+  html:has(.print-sheet),
+  html:has(.print-sheet) body {
+    background: #fff !important;
+  }
+
+  html:has(.print-sheet) body::before {
+    display: none !important;
+  }
+
+  html:has(.print-sheet) body > :not(#root),
+  html:has(.print-sheet) #root > div > :not(:has(.print-sheet)) {
+    display: none !important;
+  }
+
+  html:has(.print-sheet) main,
+  html:has(.print-sheet) .ps-preview {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  html:has(.print-sheet) .page-enter {
+    animation: none !important;
+  }
+
+  .ps-preview {
+    display: block;
+    overflow: visible;
+  }
+
+  .ps-preview .print-sheet {
+    width: auto;
+    min-height: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .ps-preview .ps-page-break {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+  }
+
+  .ps-lines:not(.ps-lines-short) {
+    height: 245mm;
+  }
+}

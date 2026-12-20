@@ -37,6 +37,7 @@ No server · no database · no account.
 - **Skill tree.** The class from level 1 to 20 as a talent board, built from the class table in your vault.
 - **Biography with a living portrait.** The portrait is cut out by an AI model that runs in your browser and set in a scene for the character's class: breathing, cloak in the wind, magic pulsing, and a signature move per class. Story hooks for the DM can be kept as *knives* (after the Knife Theory by jimbaby on Reddit), sheathed, drawn or healed.
 - **Journal.** Notes per character, written in the app and saved into the vault.
+- **On paper, too.** A printable sheet, or a PDF through the browser's print dialog, for tables without devices: black on white, with tick boxes for slots, dice and pools, and optional pages for spells, inventory, biography and notes.
 - **A mentor for newcomers.** Splitter guides first-time players through the app with short tours and a quest log; runes explain the rules words. Optional, and off with one click.
 
 ### For the DM

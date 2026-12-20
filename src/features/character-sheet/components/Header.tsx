@@ -1,8 +1,11 @@
 import { useContext } from 'react'
+import { Link } from 'react-router-dom'
 import { ConditionChips } from '../../../components/ConditionChips'
 import { StatPlate } from '../../../components/StatPlate'
 import { useT } from '../../../i18n/useI18n'
+import { inOwlbear } from '../../../owlbear/host'
 import { LiveCharacterContext } from '../../../owlbear/liveEdit'
+import { characterPrintRoute } from '../../../routes/paths'
 import { useCanEdit } from '../../../store/canEdit'
 import { useVaultStore } from '../../../store/vaultStore'
 import { activeConditions } from '../../../rules/conditions'
@@ -24,6 +27,16 @@ function SheetConditions({ character, characterPath }: { character: CharacterFro
     <div className="mt-3">
       <ConditionChips conditions={conditions} onChange={editable ? (next) => void setConditions(characterPath, next) : undefined} />
     </div>
+  )
+}
+
+function PrinterIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M7 9V3h10v6" />
+      <rect x="3" y="9" width="18" height="8" rx="1.5" />
+      <path d="M7 14h10v7H7z" />
+    </svg>
   )
 }
 
@@ -71,7 +84,20 @@ export function Header({ character, characterPath }: { character: CharacterFront
           <SheetConditions character={character} characterPath={characterPath} />
         </div>
 
-        <StatPlate label={t('stats.level')} value={String(level)} />
+        <div className="flex shrink-0 items-center gap-2">
+          {/* Not in Owlbear Rodeo: printing its narrow panel's iframe makes no sense. */}
+          {!inOwlbear && (
+            <Link
+              to={characterPrintRoute(character.name)}
+              title={t('print.open')}
+              aria-label={t('print.open')}
+              className="rpg-plate flex size-9 items-center justify-center text-fg-muted transition hover:text-trim"
+            >
+              <PrinterIcon />
+            </Link>
+          )}
+          <StatPlate label={t('stats.level')} value={String(level)} />
+        </div>
       </div>
     </header>
   )

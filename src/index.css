@@ -32,6 +32,7 @@
 @import './styles/panorama.css';
 @import './styles/token.css';
 @import './styles/living-portrait.css';
+@import './styles/print.css';
 
 /* Viewport-height variants, for pages that should fit one screen (the start page): `short` for
  * laptop-height windows, `tight` for small ones (1366×768 / 1280×720 with browser chrome). */

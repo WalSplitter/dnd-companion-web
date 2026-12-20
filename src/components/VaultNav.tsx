@@ -137,7 +137,7 @@ export function VaultNav() {
   const step = (delta: number) => characters[(currentIndex + delta + characters.length) % characters.length].frontmatter.name
 
   return (
-    <nav aria-label={t('nav.ariaLabel')} className="vault-nav mb-5 flex items-center gap-2 rounded-full border border-trim/20 px-1.5 py-1.5 text-sm">
+    <nav aria-label={t('nav.ariaLabel')} className="vault-nav mb-5 flex items-center gap-2 rounded-full border border-trim/20 px-1.5 py-1.5 text-sm print:hidden">
       <ol className="flex min-w-0 flex-1 items-center">
         <li className="shrink-0">
           <Link to="/" className={`${CRUMB} group text-fg-muted hover:bg-trim/10 hover:text-fg`}>
