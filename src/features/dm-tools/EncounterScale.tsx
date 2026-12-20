@@ -6,6 +6,7 @@ import { newId, useDmStore } from './dmStore'
 import { budgetFill, CHALLENGE_RATINGS, clampLevel, partyBudget, rateEncounter, xpForChallenge, type Difficulty } from './encounter'
 import { characterLevel } from './party'
 import { GHOST_BUTTON, ICON_BUTTON, INPUT, NUMBER_INPUT, rollD20, toNumber } from './ui'
+import { HelpButton } from './HelpButton'
 
 const TONE: Record<Difficulty, string> = {
   trivial: 'text-fg-muted',
@@ -58,7 +59,7 @@ export function EncounterScale() {
   }
 
   return (
-    <Card title={t('dm.enc.title')}>
+    <Card title={t('dm.enc.title')} titleExtra={<HelpButton tool="encounter" />}>
       <div className="mb-4">
         <div className="mb-2 flex flex-wrap items-center gap-2">
           <p className="text-[0.65rem] font-bold uppercase tracking-[0.14em] text-fg-muted">{t('dm.enc.party', { n: plan.levels.length })}</p>

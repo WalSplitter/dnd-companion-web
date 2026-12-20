@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Card } from '../../components/Card'
 import { useI18n } from '../../i18n/useI18n'
 import { consultOracle, ORACLE_KINDS, type OracleKind, type OracleResult } from './oracleTables'
+import { HelpButton } from './HelpButton'
 
 const GLYPH: Record<OracleKind, string> = {
   npc: '☺',
@@ -28,7 +29,7 @@ export function Oracle() {
   const [current, ...earlier] = results
 
   return (
-    <Card title={t('dm.oracle.title')}>
+    <Card title={t('dm.oracle.title')} titleExtra={<HelpButton tool="oracle" />}>
       <div className="mb-3 grid grid-cols-3 gap-1.5 sm:grid-cols-6 lg:grid-cols-3 xl:grid-cols-6">
         {ORACLE_KINDS.map((kind) => (
           <button

@@ -6,6 +6,7 @@ import { newId, useDmStore } from './dmStore'
 import { applyHpChange, nextTurn, previousTurn, removeCombatant, resetFight, sortByInitiative, type Combatant } from './initiative'
 import { heroCombatant } from './party'
 import { GHOST_BUTTON, ICON_BUTTON, INPUT, NUMBER_INPUT, rollD20, toNumber } from './ui'
+import { HelpButton } from './HelpButton'
 
 /** Small caps above each field; the input itself sets its own type (regular weight). */
 const FIELD_LABEL = 'flex flex-col gap-1 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-fg-muted [&>input]:font-normal'
@@ -204,7 +205,7 @@ export function InitiativeTracker() {
 
   return (
     <Card
-      title={t('dm.init.title')}
+      title={t('dm.init.title')} titleExtra={<HelpButton tool="initiative" />}
       aside={
         <div className="flex items-center gap-2">
           <span className="rounded-full border border-trim/30 px-3 py-0.5 font-display text-xs font-bold uppercase tracking-[0.14em] text-trim">

@@ -22,3 +22,11 @@ export function characterNameFromPath(pathname: string): string | undefined {
 export function characterRoute(name: string): string {
   return `${PARTY_ROUTE}/${encodeURIComponent(name)}`
 }
+
+/** A character's printable sheet (`characterPrintRoute`). */
+export const CHARACTER_PRINT_ROUTE = '/characters/:characterName/print'
+
+/** URL of a character's printable sheet. */
+export function characterPrintRoute(name: string): string {
+  return `${characterRoute(name)}/print`
+}

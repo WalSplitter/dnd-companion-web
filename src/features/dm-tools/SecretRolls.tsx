@@ -6,6 +6,7 @@ import { characterSkillBonus, formatModifier, passivePerception } from '../../ru
 import { useVaultStore } from '../../store/vaultStore'
 import type { SkillKey } from '../../vault/types'
 import { GHOST_BUTTON, INPUT, rollD20 } from './ui'
+import { HelpButton } from './HelpButton'
 
 const QUICK_DICE = [4, 6, 8, 10, 12, 20, 100]
 const SECRET_SKILLS: SkillKey[] = ['perception', 'insight', 'stealth', 'investigation', 'survival']
@@ -78,7 +79,7 @@ export function SecretRolls() {
 
   return (
     <Card
-      title={t('dm.dice.title')}
+      title={t('dm.dice.title')} titleExtra={<HelpButton tool="dice" />}
       aside={
         <button
           type="button"

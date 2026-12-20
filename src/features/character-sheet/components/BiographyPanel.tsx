@@ -1,23 +1,13 @@
 import { useState, type ReactNode } from 'react'
 import { Card } from '../../../components/Card'
-import { useT, type TranslationKey } from '../../../i18n/useI18n'
+import { useT } from '../../../i18n/useI18n'
 import { classSummary, totalCharacterLevel } from '../../../rules/deriveStats'
-import type { AppearanceKey, CharacterFrontmatter } from '../../../vault/types'
+import type { CharacterFrontmatter } from '../../../vault/types'
 import { renderObsidianBody } from '../../../components/obsidian/renderObsidian'
 import { TokenGeneratorDialog } from '../../token-generator/TokenGeneratorDialog'
 import { LivingPortrait } from '../../living-portrait/LivingPortrait'
 import { KnivesCard } from './KnivesCard'
-
-const APPEARANCE_LABEL: Record<AppearanceKey, TranslationKey> = {
-  gender: 'bio.appearance.gender',
-  age: 'bio.appearance.age',
-  size: 'bio.appearance.size',
-  height: 'bio.appearance.height',
-  weight: 'bio.appearance.weight',
-  eyes: 'bio.appearance.eyes',
-  hair: 'bio.appearance.hair',
-  skin: 'bio.appearance.skin',
-}
+import { appearanceLabel } from '../appearanceLabels'
 
 function Facts({ rows }: { rows: { label: string; value: ReactNode }[] }) {
   return (
@@ -110,7 +100,7 @@ export function BiographyPanel({ character: c, story }: { character: CharacterFr
             {bio.appearance ? (
               <Facts
                 rows={bio.appearance.map(({ key, value }) => ({
-                  label: key in APPEARANCE_LABEL ? t(APPEARANCE_LABEL[key as AppearanceKey]) : key,
+                  label: appearanceLabel(t, key),
                   value,
                 }))}
               />

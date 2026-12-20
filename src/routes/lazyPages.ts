@@ -7,6 +7,8 @@ const loadCharacterSheet = () => import('./CharacterSheetPage')
 /** The vault pages, split off the start page's bundle: a first visit only needs the start page. */
 export const CharacterListPage = lazy(() => loadCharacterList().then((m) => ({ default: m.CharacterListPage })))
 export const CharacterSheetPage = lazy(() => loadCharacterSheet().then((m) => ({ default: m.CharacterSheetPage })))
+/** The printable sheet — only fetched when someone prints. */
+export const CharacterPrintPage = lazy(() => import('./CharacterPrintPage').then((m) => ({ default: m.CharacterPrintPage })))
 /** The DM's screen — needs no vault, so it is fetched only when visited. */
 export const loadDmTools = () => import('./DmToolsPage')
 export const DmToolsPage = lazy(() => loadDmTools().then((m) => ({ default: m.DmToolsPage })))

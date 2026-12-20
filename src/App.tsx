@@ -16,9 +16,9 @@ import { QuestMenu } from './onboarding/QuestMenu'
 import { AmbientLayer } from './theme/AmbientLayer'
 import { ThemeEffect, ThemeSwitcher } from './theme/ThemeSwitcher'
 import { VaultLoaderControls } from './features/vault-access/VaultLoaderControls'
-import { CharacterListPage, CharacterSheetPage, DmToolsPage, TablePage } from './routes/lazyPages'
+import { CharacterListPage, CharacterPrintPage, CharacterSheetPage, DmToolsPage, TablePage } from './routes/lazyPages'
 import { StartPage } from './routes/StartPage'
-import { CHARACTER_ROUTE, DM_ROUTE, PARTY_ROUTE } from './routes/paths'
+import { CHARACTER_PRINT_ROUTE, CHARACTER_ROUTE, DM_ROUTE, PARTY_ROUTE } from './routes/paths'
 import { VaultLayout } from './routes/VaultLayout'
 import { useVaultStore } from './store/vaultStore'
 
@@ -120,6 +120,7 @@ function App() {
               <Route element={<VaultLayout />}>
                 <Route path={PARTY_ROUTE} element={<CharacterListPage />} />
                 <Route path={CHARACTER_ROUTE} element={<CharacterSheetPage />} />
+                <Route path={CHARACTER_PRINT_ROUTE} element={<CharacterPrintPage />} />
                 {inOwlbear && <Route path="/table" element={<TablePage />} />}
               </Route>
               <Route path="*" element={<Navigate to="/" replace />} />

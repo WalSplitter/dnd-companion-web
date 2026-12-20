@@ -37,11 +37,12 @@ No server · no database · no account.
 - **Skill tree.** The class from level 1 to 20 as a talent board, built from the class table in your vault.
 - **Biography with a living portrait.** The portrait is cut out by an AI model that runs in your browser and set in a scene for the character's class: breathing, cloak in the wind, magic pulsing, and a signature move per class. Story hooks for the DM can be kept as *knives* (after the Knife Theory by jimbaby on Reddit), sheathed, drawn or healed.
 - **Journal.** Notes per character, written in the app and saved into the vault.
+- **On paper, too.** A printable sheet, or a PDF through the browser's print dialog, for tables without devices: black on white, with tick boxes for slots, dice and pools, and optional pages for spells, inventory, biography and notes.
 - **A mentor for newcomers.** Splitter guides first-time players through the app with short tours and a quest log; runes explain the rules words. Optional, and off with one click.
 
 ### For the DM
 
-- **DM tools.** One click from the start page, with or without a vault: an initiative tracker with rounds, HP and notes; an encounter balance after the 2024 rules; secret rolls with a veil against curious glances, including hidden checks for the whole party; and an oracle for NPCs, taverns, loot, weather, hooks and twists.
+- **DM tools.** One click from the start page, with or without a vault: an initiative tracker with rounds, HP and notes; an encounter balance after the 2024 rules; secret rolls with a veil against curious glances, including hidden checks for the whole party; an oracle for NPCs, taverns, loot, weather, hooks and twists; game time with burning torches, lanterns and spell timers; progress clocks for threats that grow behind the scenes; a loot splitter; and a cheat sheet for DCs, conditions, cover and improvised damage. A built-in manual explains every tool, and a “?” beside each title opens its entry.
 - **Campaign log.** Quests, people and places for the whole party, written by the DM and read by everyone in their journal.
 - **The whole party at a glance.** Cards, a compact list or a front/middle/back lineup, a side-by-side comparison, and a chronicle of every session.
 
@@ -95,7 +96,7 @@ The app runs entirely in your browser. Your vault, characters and settings stay 
 
 <br>
 
-- Settings (theme, language), your recent vaults and the DM tools' initiative and encounter plan are kept in your browser's storage. A GitHub token you enter is stored with its vault, so you don't have to paste it every time; it is sent only to `api.github.com`. Removing the vault from the recent list forgets the token, and so does clearing the site data.
+- Settings (theme, language), your recent vaults and the DM tools' initiative, encounter plan, progress clocks and game time are kept in your browser's storage. A GitHub token you enter is stored with its vault, so you don't have to paste it every time; it is sent only to `api.github.com`. Removing the vault from the recent list forgets the token, and so does clearing the site data.
 - A GitHub vault is read and written through GitHub's API, directly from your browser, with your token. GitHub's [privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies to those requests.
 - The app is hosted on GitHub Pages. Like any web host, GitHub receives your IP address when you load it; see the same privacy statement.
 - Portraits that a vault links by web address are loaded from wherever they point.
@@ -115,7 +116,7 @@ The [wiki](https://github.com/WalSplitter/dnd-companion-web/wiki) has step-by-st
 | [Journal](https://github.com/WalSplitter/dnd-companion-web/wiki/Journal) · [Campaign Log](https://github.com/WalSplitter/dnd-companion-web/wiki/Campaign-Log) | notes per character, and the DM's log for the whole party |
 | [Skill Tree](https://github.com/WalSplitter/dnd-companion-web/wiki/Skill-Tree) | the class progression board and the level table behind it |
 | [Living Portrait](https://github.com/WalSplitter/dnd-companion-web/wiki/Living-Portrait) | cutting out the portrait, scenes, moods and signature moves |
-| [DM Tools](https://github.com/WalSplitter/dnd-companion-web/wiki/DM-Tools) | initiative, encounter balance, secret rolls and the oracle |
+| [DM Tools](https://github.com/WalSplitter/dnd-companion-web/wiki/DM-Tools) | initiative, encounter balance, secret rolls, oracle, time & light, progress clocks, loot splitter and cheat sheet |
 | [GitHub Sync](https://github.com/WalSplitter/dnd-companion-web/wiki/GitHub-Sync) | repository setup, access tokens, commits, offline use and the chronicle |
 | [Owlbear Rodeo](https://github.com/WalSplitter/dnd-companion-web/wiki/Owlbear-Rodeo) | the extension, live values, Clash!, tokens and the room link |
 | [Vault Setup](https://github.com/WalSplitter/dnd-companion-web/wiki/Vault-Setup) · [For the DM](https://github.com/WalSplitter/dnd-companion-web/wiki/For-the-DM) | characters, items, spells and classes in your vault |
